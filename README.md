@@ -214,6 +214,38 @@ The Sr PM applies the label during backlog creation (user can steer: "hard-tdd o
 
 No new agent types, hooks, or nd states. The mechanism is dispatcher orchestration + git enforcement.
 
+### Documentation review
+
+Project-level setting: `workflow.docs_review` (default `false`).
+
+Teams that want automated documentation drift detection can opt in. When enabled, the epic gate runs a docs-reviewer pass that compares the merged code delta to the project's docs (`README.md`, `ARCHITECTURE.md`, `DESIGN.md`, `docs/`). Nothing changes for teams that leave it off.
+
+**What turning it on does:**
+
+- **Epic-gate docs drift detection** -- after the anchor milestone review passes, the docs-reviewer inspects the epic's diff against the project docs and reports drift (stale instructions, missing new features, outdated diagrams).
+- **Advisory PM warnings via Tier 3b** -- during story PM review, the PM surfaces advisory (non-blocking) notes when a story's code appears to contradict current docs, so drift is visible earlier than the epic gate.
+- **Binding epic-gate block** -- if the docs-reviewer finds drift at the epic gate, the epic is blocked from reaching main until the drift is resolved.
+- **Auto-filed docs-fix story** -- the block is paired with an automatically filed docs-fix story so the remediation work is tracked in the backlog and assigned like any other story.
+
+**Default:** `false`. Teams that do not opt in see zero behavior change -- no extra review step, no advisory warnings, no epic-gate block.
+
+**How to enable:**
+
+```bash
+pvg settings workflow.docs_review=true
+```
+
+**How to disable:**
+
+```bash
+pvg settings workflow.docs_review=false
+```
+
+**Solo-dev vs team presentation split:** The docs-reviewer findings are surfaced differently depending on `workflow.solo_dev`:
+
+- **Solo-dev (`workflow.solo_dev=true`):** findings are presented inline in the loop -- the user sees drift reports and the auto-filed docs-fix story in the terminal as soon as the epic gate runs.
+- **Team (`workflow.solo_dev=false`):** findings are posted as a PR comment on the epic PR so reviewers can see drift alongside code review.
+
 ### Skills
 
 | Skill | What it does |
